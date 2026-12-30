@@ -50,7 +50,7 @@ For another data sheet (`.xlsx`, `.csv`, `.tsv`) give its path instead. Without 
 
 ### Terms of use
 
-* cBioPortal states that, unless otherwise noted, its data are available under the [Open Database License (ODbL) v1.0](https://opendatacommons.org/licenses/odbl/1-0/), provided that the original studies are attributed ([cBioPortal FAQ](https://docs.cbioportal.org/user-guide/faq/)). This file stays under those terms, whatever licence is later chosen for the code.
+* cBioPortal states that, unless otherwise noted, its data are available under the [Open Database License (ODbL) v1.0](https://opendatacommons.org/licenses/odbl/1-0/), provided that the original studies are attributed ([cBioPortal FAQ](https://docs.cbioportal.org/user-guide/faq/)). This file stays under those terms. The licence of the code does not apply to it.
 * The data are public and de-identified. Do not try to identify individual participants ([GDC data access policies](https://gdc.cancer.gov/access-data/data-access-policies)).
 
 ### Please cite
