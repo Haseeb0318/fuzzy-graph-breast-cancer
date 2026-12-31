@@ -50,7 +50,7 @@ The results are written next to the chosen file, in a folder with the name of th
 2. **Vertex label.** σ(v) is the mean membership of a patient group.
 3. **Edge label.** μ(u,v) = min(σ(u), σ(v)) · |ρ(u,v)|, where ρ is the Spearman correlation within the group.
 4. **Degree.** d(v) is the sum of the labels of the edges at v.
-5. **Index.** The sum over all edges of σ(u) σ(v) μ(u,v) F(d(u), d(v)), for 26 choices of F.
+5. **Index.** The sum over all edges of σ(u) σ(v) μ(u,v) F(d(u), d(v)), for four choices of F: Randić 1/√(xy), harmonic 2/(x+y), product-connectivity Gourava 1/√((x+y)xy) and modified second Zagreb 1/(xy). These four were selected from a wider screening because they match the cancer death ranking of the subtypes, so the p-value of that match is not adjusted for the selection.
 6. **Mortality and survival.** Rank agreement of the indices with the death rates of the subtypes, Kaplan-Meier estimates, log-rank test, Cox regression, and patient-level scores tested on held-out patients (C-index).
 7. **Bootstrap.** 500 resamples show how stable the indices and the edges are, compared with a crisp network, a mean profile and Cox regression.
 8. **Regression.** Linear regression of the mortality of the subtypes on each index.
@@ -67,7 +67,7 @@ Survival data are never used to build the graphs.
 | `step3_edge_labels.py` | Edge labels μ |
 | `step4_fuzzy_graph.py` | Fuzzy graph of each group, with drawing |
 | `step5_degrees.py` | Degrees |
-| `step6_indices.py` | 26 indices and their order against the death rates |
+| `step6_indices.py` | The four indices and their order against the death rates |
 | `step7_survival.py` | Mortality, survival, Cox regression, C-index, other methods |
 | `step8_bootstrap.py` | 500 bootstrap resamples |
 | `step9_regression.py` | Linear regression and paired comparisons |

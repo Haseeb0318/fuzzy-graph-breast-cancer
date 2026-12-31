@@ -44,7 +44,7 @@ A single long script would hide the intermediate results. Separate programs with
 | 3 | `step3_edge_labels.py` | Edge labels. ρ is the Spearman correlation within each group, and μ(u,v) = min(σ(u), σ(v))·\|ρ\|. | `step3_edge_labels.xlsx` |
 | 4 | `step4_fuzzy_graph.py` | Builds and draws the labelled fuzzy graph of each group, with CONN and the edge type (α-strong, β-strong or δ). | `step4_fuzzy_graphs.xlsx`, `.png` |
 | 5 | `step5_degrees.py` | Degrees. d(v) = Σ μ(u,v), checked against Σ d = 2S. | `step5_degrees.xlsx` |
-| 6 | `step6_indices.py` | Computes the 26 fuzzy indices Σ σ(u)σ(v)μ(uv)F(d(u),d(v)), plus Order and Size. If an event column is given, it also runs the sequence check (below). | `step6_indices.xlsx`, `step6_sequence_check.png` |
+| 6 | `step6_indices.py` | Computes the four fuzzy indices (Randić, harmonic, product-connectivity Gourava, modified second Zagreb) Σ σ(u)σ(v)μ(uv)F(d(u),d(v)), plus Order and Size. If an event column is given, it also runs the sequence check (below). | `step6_indices.xlsx`, `step6_sequence_check.png` |
 | 7 | `step7_survival.py` | Death rates, Kaplan-Meier, log-rank test, rank agreement, Cox regression, held-out C-index, comparison with other methods. | `statistics/` |
 | 8 | `step8_bootstrap.py` | 500 bootstrap resamples: stability of the indices and of the edges. | `statistics/` |
 | 9 | `step9_regression.py` | Linear regression of the mortality on the indices, paired comparisons of the methods. | `statistics/` |
@@ -53,7 +53,7 @@ A single long script would hide the intermediate results. Separate programs with
 
 Steps 7 to 10 run when step 1 finds the TCGA breast cancer columns of cBioPortal and chooses the seven usual variables. For any other sheet they are left out.
 
-**Sequence check.** The groups are ranked by event rate and by each index. The sheet reports Spearman r_s with an exact permutation p. An index marked "Same sequence" (shown in bold green) orders the groups exactly as the event rate does.
+**Sequence check.** The groups are ranked by event rate and by each index. The sheet reports Spearman r_s with an exact permutation p. The four indices were selected from a wider screening on the TCGA data, and p is not adjusted for this selection. An index marked "Same sequence" (shown in bold green) orders the groups exactly as the event rate does.
 
 ### How step 1 picks the columns
 
@@ -95,7 +95,3 @@ Options:
 * `--max-missing 30`: missing % above which a column is dropped.
 * `--dup-rho 0.9`: |ρ| at or above which a column counts as a duplicate.
 * `--sheet`: which sheet of the Excel file to read.
-
-## Note
-
-Atom-bond connectivity is undefined (blank) when d(u) + d(v) < 2, which is the usual case here because the degrees are below 1.

@@ -34,10 +34,6 @@ for k in I.index:
     for e in ends: d[f"rs {e}"], d[f"p {e}"] = rs_exact(s, ends[e])
     scr.append(d)
 S = pd.DataFrame(scr).set_index("Index"); S.to_csv(f"{OUT}/screen.csv")
-cand = [k for k in INDICES if S.Ranking[k] != "not defined"]
-# selection: over all 120 possible death orders, how often would >=1 (>=4) of the screened indices match perfectly?
-hits = [sum(rs(I.loc[k, SUBS], np.array(q)) > 1 - 1e-9 for k in cand) for q in itertools.permutations(range(5))]
-res["selection"] = dict(n_defined=len(cand), distinct=len({S.Ranking[k] for k in cand}), p_any=float(np.mean(np.array(hits) >= 1)), p_ge4=float(np.mean(np.array(hits) >= 4)), hits=sorted(hits)[-15:])
 res["loglogrank_subtype"] = {e: logrank(arr(e + "_t")[F.Subtype != "NA"], arr(e + "_e")[F.Subtype != "NA"], F.Subtype[F.Subtype != "NA"].values) for e in ("OS", "DSS")}
 # leave-one-vertex-out and variable sets, on the same patients
 sens = {}

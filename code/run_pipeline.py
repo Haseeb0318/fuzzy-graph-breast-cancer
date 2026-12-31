@@ -10,7 +10,7 @@ What it does (each step is its own script and writes its own Excel file, so each
   step 3  edge labels mu                                            -> step3_edge_labels.xlsx
   step 4  labelled fuzzy graph of every group (with a drawing)      -> step4_fuzzy_graphs.xlsx / .png
   step 5  degrees                                                   -> step5_degrees.xlsx
-  step 6  26 fuzzy topological indices + same-sequence check        -> step6_indices.xlsx / .png
+  step 6  four fuzzy topological indices + same-sequence check      -> step6_indices.xlsx / .png
   step 7  mortality and survival: death rates, Kaplan-Meier, Cox regression, C-index, other methods
   step 8  bootstrap with 500 resamples
   step 9  linear regression of the mortality on the indices, paired comparisons

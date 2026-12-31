@@ -7,7 +7,7 @@ Run:  python step11_report.py OUTFOLDER
 import json, os, sys
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fuzzy_core import load_step1, INDICES, autofit
+from fuzzy_core import load_step1, INDICES, SELECTION, autofit
 
 
 def rd(folder, f, sheet, **k):
@@ -31,7 +31,7 @@ def statistics(folder):
     g = pd.DataFrame(r["data"]["groups"]).T.rename(columns={"n": "Patients", "dead": "Deaths, any cause", "dss": "Cancer deaths", "dss_known": "Cancer status known"})
     T["Step7 Mortality"] = pd.concat([g, pd.DataFrame(r["ends"]).rename(columns=END)], axis=1).rename(index={"NA": "No subtype label"}).rename_axis("Group").reset_index()
     S = t("screen"); K = {"crude": "cancer death crude", "KM60": "cancer death 5-year", "KM120": "cancer death 10-year", "any crude": "any death crude", "any KM60": "any death 5-year"}
-    T["Step7 Rank agreement"] = S.rename(columns={f"{a} {k}": f"{'r_s' if a == 'rs' else 'exact p'}, {v}" for k, v in K.items() for a in ("rs", "p")}).reset_index()
+    T["Step7 Rank agreement"] = S.rename(columns={f"{a} {k}": f"{'r_s' if a == 'rs' else 'exact p (unadjusted)'}, {v}" for k, v in K.items() for a in ("rs", "p")}).reset_index()
     T["Step7 Vertices left out"] = pd.DataFrame([{"Vertices": k, **{f"r_s {q}": v[q][0] for q in v}} for k, v in r["sens"].items()])
     m = r["methods"]; T["Step7 Methods compared"] = pd.DataFrame([{"Method": name(k), **{f"r_s, {n} variables (N = {m[n]['N']})": m[n][k] for n in m}} for k in m["7"] if k not in ("N", "order")])
     P = t("death_profile"); T["Step7 Cox regression"] = pd.DataFrame({"Vertex": P.index, "sigma deceased": P.sig_dead.values, "95% low": P.lo.values, "95% high": P.hi.values, "sigma living": P.sig_alive.values, "death profile weight": P.w.values,
@@ -48,10 +48,9 @@ def statistics(folder):
     T["Step9 Methods paired"] = D.rename(columns={"Fuzzy": "Fuzzy index", "Other": "Compared with", "n": "resamples", "mean": "mean difference in r_s", "lo": "95% low", "hi": "95% high", "better": "fuzzy better (%)", "equal": "equal (%)", "worse": "fuzzy worse (%)"})
     PP = t("paired_patient", index_col=None); PP["End"] = PP.End.map({"OS": "Any death", "DSS": "Cancer death"})
     T["Step9 Patient scores"] = PP.rename(columns={"End": "Outcome", "C": "pairs ordered correctly (%)", "lo": "95% low", "hi": "95% high", "diff": "death profile minus score", "dlo": "difference 95% low", "dhi": "difference 95% high"})
-    s = r["selection"]; f4 = lambda q, c_, d=1: f"{q.loc[FOUR, c_].min():.{d}f} to {q.loc[FOUR, c_].max():.{d}f}"
+    f4 = lambda q, c_, d=1: f"{q.loc[FOUR, c_].min():.{d}f} to {q.loc[FOUR, c_].max():.{d}f}"
     L += ["8. MORTALITY AND SURVIVAL", "   Cancer death rate at 5 years (Kaplan-Meier): " + ", ".join(f"{k} {v:.1f}%" for k, v in r["ends"]["KM60"].items()),
           f"   Log-rank test between the groups: cancer death p = {r['loglogrank_subtype']['DSS']:.3f}, any death p = {r['loglogrank_subtype']['OS']:.3f}",
-          f"   Chance that at least one of the {s['n_defined']} defined indices matches a random death order exactly: {s['p_any']:.3f}",
           f"   Rank agreement of the {len(FOUR)} indices ({', '.join(FOUR)}): crude cancer death {f4(S, 'rs crude')}, 5-year {f4(S, 'rs KM60')}, 10-year {f4(S, 'rs KM120')}, any death {f4(S, 'rs any crude')}",
           f"   C-index for cancer death: held-out death profile {c['Death profile (held out)']['DSS']:.3f}, held-out Cox regression {c['Cox regression (held out)']['DSS']:.3f}, sum of z-scores {c['Sum of z-scores']['DSS']:.3f}", "",
           "9. BOOTSTRAP (500 resamples)", "   r_s > 0 in: " + ", ".join(f"{name(k)} {100 * B.share_pos[k]:.0f}%" for k in ("Randić", "Mean z-profile", "Cox mean risk", "crisp Randić")),
@@ -100,7 +99,7 @@ def main(folder):
         d = DEG.loc[g, V].astype(float)
         L.append(f"     {g:<12} {d.idxmax()} (d = {d.max():.3f})")
     L.append("")
-    L.append(f"6. INDICES. {len(INDICES)} fuzzy degree-based indices computed for every graph (sheet 'Step6 Indices').")
+    L.append(f"6. INDICES. Four fuzzy degree-based indices computed for every graph (sheet 'Step6 Indices'): {', '.join(INDICES)}.")
     L.append("")
     if SC is not None:
         same = SC[(SC["Same sequence"] == True) & (SC.Family != "descriptive")]
@@ -110,19 +109,16 @@ def main(folder):
         L.append(f"   Groups ranked by event rate (high to low): {SC.iloc[0]['Event ranking']}")
         L.append("     " + ", ".join(f"{g} {IV.loc[g, 'event rate %']:.1f}%" for g in G))
         if len(same):
-            L.append(f"   {len(same)} of {len(INDICES)} indices order the groups EXACTLY as the event rate (r_s = 1, exact p = {same['exact p'].iloc[0]:.3f}):")
+            L.append(f"   {'All four' if len(same) == len(INDICES) else len(same)} indices order the groups EXACTLY as the event rate (r_s = 1, exact p = {same['exact p (unadjusted)'].iloc[0]:.3f}, unadjusted):")
             for _, r in same.iterrows():
-                L.append(f"     * {r['Index']} ({r['Family']} family)")
-            fam = same.Family.value_counts()
-            L.append(f"   Most of them are {fam.index[0]}-type indices.")
+                L.append(f"     * {r['Index']}")
             L.append("   So the graph built only from the clinical/genomic columns (without using the outcome) ranks the groups")
             L.append("   in the same order as their observed event rate when measured by these indices.")
         else:
             L.append("   No index orders the groups exactly as the event rate.")
         if len(near):
             L.append("   Close (r_s >= 0.9, one swap): " + ", ".join(f"{r['Index']} ({r['r_s']:.2f})" for _, r in near.iterrows()))
-        L.append(f"   Note: with {len(G)} groups, one index matches (or exactly reverses) the order by chance with the exact p shown above;")
-        L.append("   when many indices are screened, confirm on a second cohort or with the bootstrap before calling an index reliable.")
+        L.append(f"   Note: {SELECTION}")
     else:
         L.append("7. CONCLUSION: no outcome column (or fewer than 3 groups), so the sequence check was not run.")
     ST, SL = statistics(folder)

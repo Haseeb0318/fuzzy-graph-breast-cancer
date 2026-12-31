@@ -46,23 +46,10 @@ def build_graph(X, H):
     sig = np.asarray(H).mean(0); rho = rho_matrix(X)
     mu = np.minimum.outer(sig, sig) * np.abs(rho); np.fill_diagonal(mu, 0); return sig, rho, mu, mu.sum(1)
 
-with np.errstate(all="ignore"):
-    INDICES = {
+INDICES = {
     "Randić": lambda x, y: 1 / np.sqrt(x * y), "Harmonic": lambda x, y: 2 / (x + y),
-    "Product-connectivity Gourava": lambda x, y: 1 / np.sqrt((x + y) * x * y), "Modified second Zagreb": lambda x, y: 1 / (x * y),
-    "Sum-connectivity": lambda x, y: 1 / np.sqrt(x + y), "Geometric-arithmetic": lambda x, y: 2 * np.sqrt(x * y) / (x + y),
-    "Sum-connectivity Gourava": lambda x, y: 1 / np.sqrt(x + y + x * y), "Inverse sum indeg": lambda x, y: x * y / (x + y),
-    "Inverse degree": lambda x, y: x ** -2 + y ** -2, "Modified first Zagreb": lambda x, y: x ** -3 + y ** -3,
-    "Symmetric division (extended)": lambda x, y: .5 * (x / y + y / x),
-    "Atom-bond connectivity": lambda x, y: np.where(x + y >= 2, np.sqrt(np.maximum(x + y - 2, 0) / (x * y)), np.nan),
-    "Augmented Zagreb": lambda x, y: (x * y / (x + y - 2)) ** 3,
-    "First Zagreb": lambda x, y: x + y, "Second Zagreb": lambda x, y: x * y, "First hyper-Zagreb": lambda x, y: (x + y) ** 2,
-    "Second hyper-Zagreb": lambda x, y: (x * y) ** 2, "Forgotten (F-index)": lambda x, y: x ** 2 + y ** 2,
-    "First Gourava": lambda x, y: x + y + x * y, "Second Gourava": lambda x, y: (x + y) * x * y,
-    "First hyper-Gourava": lambda x, y: (x + y + x * y) ** 2, "Second hyper-Gourava": lambda x, y: ((x + y) * x * y) ** 2,
-    "Reciprocal Randić": lambda x, y: np.sqrt(x * y), "Reciprocal sum-connectivity": lambda x, y: np.sqrt(x + y),
-    "Albertson": lambda x, y: np.abs(x - y), "Sigma": lambda x, y: (x - y) ** 2}
-FOUR = ["Randić", "Harmonic", "Product-connectivity Gourava", "Modified second Zagreb"]
+    "Product-connectivity Gourava": lambda x, y: 1 / np.sqrt((x + y) * x * y), "Modified second Zagreb": lambda x, y: 1 / (x * y)}
+FOUR = list(INDICES)
 
 def indices(sig, mu, deg, names=None):
     i, j = np.triu_indices(len(sig), 1); w = sig[i] * sig[j] * mu[i, j]

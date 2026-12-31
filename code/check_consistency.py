@@ -13,7 +13,7 @@ S = pd.read_excel(P + "step2_vertex_labels.xlsx", index_col=0).rename(columns=N)
 E = pd.read_excel(P + "step3_edge_labels.xlsx"); E["k"] = ["|".join(sorted((N[a], N[b]), key=V.index)) for a, b in zip(E.u, E.v)]
 for c in ("rho", "mu"): T = E.pivot(index="k", columns="Group", values=c); q = rd(c); cmp({"rho": "correlations", "mu": "edge labels"}[c], T.loc[q.index, G], q[G])
 D = pd.read_excel(P + "step5_degrees.xlsx", index_col=0).rename(columns=N); cmp("degrees", D.loc[G, V].T, rd("degree").loc[V, G])
-I = pd.read_excel(P + "step6_indices.xlsx").set_index("Group").rename(columns={"Order O": "Order", "Size S": "Size", "Extended (symmetric division)": "Symmetric division (extended)"}); q = rd("indices"); cmp("indices", I.loc[G, q.index].T, q[G])
+I = pd.read_excel(P + "step6_indices.xlsx").set_index("Group").rename(columns={"Order O": "Order", "Size S": "Size"}); q = rd("indices"); cmp("indices", I.loc[G, q.index].T, q[G])
 cmp("cancer death rates", I.loc[SUBS, "event rate %"], pd.Series(json.load(open(f"{R}/main.json"))["ends"]["crude"])[SUBS])
 C = pd.read_excel(P + "step6_indices.xlsx", sheet_name="Same-sequence indices"); print("same-sequence indices of the pipeline:", sorted(C.iloc[:, 0].astype(str)))
 print(f"All {sum(same)} values are the same.")

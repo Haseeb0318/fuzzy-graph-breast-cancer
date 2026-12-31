@@ -7,7 +7,7 @@ from fuzzy_tcga import *
 from scipy.stats import linregress, f as fdist
 OUT = sys.argv[1]; R = load(); F, H = complete(R); N = len(F); M = H.values; X = F[V].values; res = {}
 I = pd.read_csv(f"{OUT}/indices.csv", index_col=0)[SUBS]; ends = json.load(open(f"{OUT}/main.json"))["ends"]
-Z = (X - X.mean(0)) / X.std(0, ddof=1); T = {k: I.loc[k] for k in FOUR + ["Order", "First Zagreb"]}; o = {}
+Z = (X - X.mean(0)) / X.std(0, ddof=1); T = {k: I.loc[k] for k in FOUR + ["Order"]}; o = {}
 for g in SUBS:
     i = np.where(F.Subtype == g)[0]; c, _, _ = crisp(build_graph(X[i], M[i])[1]); o[g] = {"Mean z-profile": Z[i].mean(0).sum(), "crisp Randić": c["crisp Randić"], "crisp edges": c["crisp edges"]}
 for k, s in pd.DataFrame(o).iterrows(): T[k] = s

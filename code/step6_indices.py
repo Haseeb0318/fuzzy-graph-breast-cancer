@@ -1,5 +1,5 @@
 """STEP 6. Fuzzy topological indices, and (if an event column was given) the sequence check.
-  TI(G) = sum over edges uv of sigma(u) sigma(v) mu(u,v) F(d(u), d(v))     for the 26 indices in fuzzy_core.INDICES
+  TI(G) = sum over edges uv of sigma(u) sigma(v) mu(u,v) F(d(u), d(v))     for the four indices in fuzzy_core.INDICES
   Order O = sum sigma, Size S = sum mu (descriptive only).
 Sequence check: the groups are ranked by event rate (e.g. cancer death %) and by each index; Spearman r_s with an
 exact permutation p. "Same sequence" = the index orders the groups exactly as the event rate does (r_s = 1).
@@ -10,7 +10,7 @@ import os, sys
 import numpy as np, pandas as pd
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fuzzy_core import load_step1, all_indices, sp_exact, INDICES, FORMULA, group_index, autofit
+from fuzzy_core import load_step1, all_indices, sp_exact, INDICES, FORMULA, SELECTION, group_index, autofit
 
 
 def rank_str(s):
@@ -40,7 +40,7 @@ def main(folder):
             r, p = sp_exact(s, ev) if ok else (np.nan, np.nan)
             rows.append({"Index": k, "Family": "descriptive" if k in ("Order O", "Size S") else INDICES[k][2],
                          "Index ranking (high to low)": rank_str(s) if ok else "not defined", "Event ranking": rank_str(ev),
-                         "r_s": r, "exact p": p, "Same sequence": bool(ok and r > 0.999)})
+                         "r_s": r, "exact p (unadjusted)": p, "Same sequence": bool(ok and r > 0.999)})
         SC = pd.DataFrame(rows)
     with pd.ExcelWriter(xl, engine="openpyxl") as w:
         IV.rename_axis("Group").to_excel(w, sheet_name="Indices by group")
@@ -59,16 +59,17 @@ def main(folder):
                 for c in row: c.font = Font(bold=True); c.fill = PatternFill("solid", fgColor="D9F2EC")
         wb.save(xl)
         T = SC[SC.Family != "descriptive"].sort_values("r_s")
-        fig, ax = plt.subplots(figsize=(7.5, 7))
+        fig, ax = plt.subplots(figsize=(7.5, 2.8))
         ax.barh(T.Index, T.r_s.fillna(0), color=np.where(T["Same sequence"], "#00a37a", "#9aa5b1"))
         ax.axvline(0, color="#333", lw=0.8); ax.set_xlim(-1.05, 1.05)
         ax.set_xlabel("Spearman r_s between index and event rate across groups")
-        ax.set_title("Which indices give the same sequence as the event rate (green = r_s = 1)", fontsize=10)
+        ax.set_title("Order of the groups by index and by event rate (green: same sequence, r_s = 1)", fontsize=10)
         ax.spines[["top", "right"]].set_visible(False); fig.tight_layout()
         fig.savefig(os.path.join(folder, "step6_sequence_check.png"), dpi=150); plt.close(fig)
         m = SC[SC["Same sequence"] & (SC.Family != "descriptive")].Index.tolist()
         print(f"Step 6: event ranking {rank_str(IV.loc[G, 'event rate %'])}")
         print(f"        {len(m)} indices give the same sequence: {', '.join(m) if m else 'none'}")
+        print(f"        {SELECTION}")
     print(f"Step 6: {len(INDICES)} indices for {len(GR)} graphs  ->  {xl}")
 
 

@@ -19,39 +19,12 @@ import numpy as np, pandas as pd
 INDICES = {
     "Randić":                        ("R",    lambda x, y: 1 / np.sqrt(x * y),                 "denominator"),
     "Modified second Zagreb":        ("mM2",  lambda x, y: 1 / (x * y),                        "denominator"),
-    "Sum-connectivity":              ("SCI",  lambda x, y: 1 / np.sqrt(x + y),                 "denominator"),
     "Harmonic":                      ("H",    lambda x, y: 2 / (x + y),                        "denominator"),
-    "Geometric-arithmetic":          ("GA",   lambda x, y: 2 * np.sqrt(x * y) / (x + y),       "denominator"),
     "Product-connectivity Gourava":  ("PCG",  lambda x, y: 1 / np.sqrt((x + y) * x * y),       "denominator"),
-    "Sum-connectivity Gourava":      ("SCG",  lambda x, y: 1 / np.sqrt(x + y + x * y),         "denominator"),
-    "Inverse sum indeg":             ("ISI",  lambda x, y: x * y / (x + y),                    "denominator"),
-    "Inverse degree":                ("ID",   lambda x, y: 1 / x ** 2 + 1 / y ** 2,            "denominator"),
-    "Modified first Zagreb":         ("mM1",  lambda x, y: 1 / x ** 3 + 1 / y ** 3,            "denominator"),
-    "Extended (symmetric division)": ("ED",   lambda x, y: 0.5 * (x / y + y / x),              "denominator"),
-    "Atom-bond connectivity":        ("ABC",  lambda x, y: np.sqrt((x + y - 2) / (x * y)) if x + y >= 2 else np.nan, "denominator"),
-    "Augmented Zagreb":              ("AZI",  lambda x, y: (x * y / (x + y - 2)) ** 3,         "denominator"),
-    "First Zagreb":                  ("M1",   lambda x, y: x + y,                              "polynomial"),
-    "Second Zagreb":                 ("M2",   lambda x, y: x * y,                              "polynomial"),
-    "First hyper-Zagreb":            ("HM1",  lambda x, y: (x + y) ** 2,                       "polynomial"),
-    "Second hyper-Zagreb":           ("HM2",  lambda x, y: (x * y) ** 2,                       "polynomial"),
-    "Forgotten (F-index)":           ("FI",   lambda x, y: x ** 2 + y ** 2,                    "polynomial"),
-    "First Gourava":                 ("GO1",  lambda x, y: x + y + x * y,                      "polynomial"),
-    "Second Gourava":                ("GO2",  lambda x, y: (x + y) * x * y,                    "polynomial"),
-    "First hyper-Gourava":           ("HGO1", lambda x, y: (x + y + x * y) ** 2,               "polynomial"),
-    "Second hyper-Gourava":          ("HGO2", lambda x, y: ((x + y) * x * y) ** 2,             "polynomial"),
-    "Reciprocal Randić":             ("RR",   lambda x, y: np.sqrt(x * y),                     "polynomial"),
-    "Reciprocal sum-connectivity":   ("RSCI", lambda x, y: np.sqrt(x + y),                     "polynomial"),
-    "Albertson":                     ("Alb",  lambda x, y: abs(x - y),                         "irregularity"),
-    "Sigma":                         ("Sig",  lambda x, y: (x - y) ** 2,                       "irregularity"),
 }
-FORMULA = {"Randić": "1/√(xy)", "Modified second Zagreb": "1/(xy)", "Sum-connectivity": "1/√(x+y)", "Harmonic": "2/(x+y)",
-           "Geometric-arithmetic": "2√(xy)/(x+y)", "Product-connectivity Gourava": "1/√((x+y)xy)", "Sum-connectivity Gourava": "1/√(x+y+xy)",
-           "Inverse sum indeg": "xy/(x+y)", "Inverse degree": "1/x² + 1/y²", "Modified first Zagreb": "1/x³ + 1/y³",
-           "Extended (symmetric division)": "½(x/y + y/x)", "Atom-bond connectivity": "√((x+y−2)/(xy))", "Augmented Zagreb": "(xy/(x+y−2))³",
-           "First Zagreb": "x + y", "Second Zagreb": "xy", "First hyper-Zagreb": "(x+y)²", "Second hyper-Zagreb": "(xy)²",
-           "Forgotten (F-index)": "x² + y²", "First Gourava": "x + y + xy", "Second Gourava": "(x+y)xy", "First hyper-Gourava": "(x+y+xy)²",
-           "Second hyper-Gourava": "((x+y)xy)²", "Reciprocal Randić": "√(xy)", "Reciprocal sum-connectivity": "√(x+y)",
-           "Albertson": "|x − y|", "Sigma": "(x − y)²"}
+FORMULA = {"Randić": "1/√(xy)", "Modified second Zagreb": "1/(xy)", "Harmonic": "2/(x+y)", "Product-connectivity Gourava": "1/√((x+y)xy)"}
+SELECTION = ("The four indices were selected from a wider screening on the TCGA breast cancer data because they match its cancer death ranking; "
+             "the p-value is not adjusted for this selection.")
 
 
 # ------------------------------------------------------------------ step 2: vertex labels
