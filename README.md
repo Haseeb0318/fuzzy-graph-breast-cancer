@@ -6,23 +6,34 @@ A Python program that builds fuzzy graphs from a sheet of clinical data and comp
 
 | Folder | Content |
 |---|---|
+| `RUN_WINDOWS.bat` | Starts the program on Windows with a double-click |
 | `code/` | The Python program |
 | `data/` | TCGA breast cancer clinical data from cBioPortal, unchanged download |
 
 ## How to run
 
-Python 3 is needed. One command does everything:
+Python 3 is needed.
+
+**On Windows**
+
+1. Download everything (on GitHub: Code, Download ZIP) and unzip the whole folder.
+2. Double-click `RUN_WINDOWS.bat`. The first time it installs the Python packages it needs.
+3. A window opens. Choose your cBioPortal file (`.xlsx`, `.csv` or `.tsv`), for example the one from `data/`.
+
+**In a terminal, on any system**
 
 ```
 pip install numpy pandas scipy statsmodels matplotlib openpyxl
-python code/run_pipeline.py data/brca_tcga_pan_can_atlas_2018_clinical_data.tsv my_results
+python code/run_pipeline.py
 ```
 
-It takes about one minute. Without a file name (`python code/run_pipeline.py`) a window opens to choose the data file (`.xlsx`, `.csv` or `.tsv`).
+The same window opens. The file can also be given directly: `python code/run_pipeline.py my_file.xlsx my_results`.
+
+The program then does everything by itself in about one to three minutes.
 
 ## What you get
 
-Everything is written to the folder `my_results`:
+The results are written next to the chosen file, in a folder with the name of the file plus `_results` (or in the folder you name). Close `FINAL_RESULTS.xlsx` in Excel before running the same file again.
 
 | Output | Content |
 |---|---|
