@@ -1,6 +1,6 @@
 # Fuzzy graphs from clinical data
 
-A Python program that builds fuzzy graphs from a sheet of clinical data and computes fuzzy topological indices. It is used here with the TCGA breast cancer data from cBioPortal, with one graph for all patients and one for each PAM50 subtype.
+A Python program that builds fuzzy graphs from a sheet of clinical data and computes fuzzy topological indices, and then compares the indices with patient mortality (survival, regression and bootstrap analysis). It is used here with the TCGA breast cancer data from cBioPortal, with one graph for all patients and one for each PAM50 subtype.
 
 ## Contents
 
@@ -11,16 +11,26 @@ A Python program that builds fuzzy graphs from a sheet of clinical data and comp
 
 ## How to run
 
-Python 3 is needed.
+Python 3 is needed. One command does everything:
 
 ```
-pip install numpy pandas scipy matplotlib openpyxl
+pip install numpy pandas scipy statsmodels matplotlib openpyxl
 python code/run_pipeline.py data/brca_tcga_pan_can_atlas_2018_clinical_data.tsv my_results
 ```
 
-It takes less than a minute. The output is written to the folder `my_results`. Start with `FINAL_RESULTS.xlsx`, whose first sheet is the conclusion.
+It takes about one minute. Without a file name (`python code/run_pipeline.py`) a window opens to choose the data file (`.xlsx`, `.csv` or `.tsv`).
 
-For another data sheet (`.xlsx`, `.csv`, `.tsv`) give its path instead. Without a path, a window opens to choose the file. All options are in [`code/README.md`](code/README.md).
+## What you get
+
+Everything is written to the folder `my_results`:
+
+| Output | Content |
+|---|---|
+| `FINAL_RESULTS.xlsx` | All results in one workbook, one sheet per table, with the figures. The first sheet is a written conclusion |
+| `CONCLUSION.txt` | The same conclusion as text |
+| `step4_fuzzy_graphs.png`, `.eps` | The labelled fuzzy graphs; weak edges are dashed |
+| `figures/` | The other figures (PNG and EPS): labels and degrees, index agreement, death profile, survival curves, regression, bootstrap, edge stability, patient scores |
+| `step1_...xlsx` to `step6_...xlsx`, `statistics/` | The numbers of every single step |
 
 ## Method in short
 
@@ -29,20 +39,32 @@ For another data sheet (`.xlsx`, `.csv`, `.tsv`) give its path instead. Without 
 3. **Edge label.** μ(u,v) = min(σ(u), σ(v)) · |ρ(u,v)|, where ρ is the Spearman correlation within the group.
 4. **Degree.** d(v) is the sum of the labels of the edges at v.
 5. **Index.** The sum over all edges of σ(u) σ(v) μ(u,v) F(d(u), d(v)), for 26 choices of F.
+6. **Mortality and survival.** Rank agreement of the indices with the death rates of the subtypes, Kaplan-Meier estimates, log-rank test, Cox regression, and patient-level scores tested on held-out patients (C-index).
+7. **Bootstrap.** 500 resamples show how stable the indices and the edges are, compared with a crisp network, a mean profile and Cox regression.
+8. **Regression.** Linear regression of the mortality of the subtypes on each index.
+
+Survival data are never used to build the graphs.
 
 ## Program files
 
 | File | Purpose |
 |---|---|
-| `run_pipeline.py` | Runs all steps with one command |
+| `run_pipeline.py` | The one command that runs all steps |
 | `step1_select_columns.py` | Reads the sheet and chooses the vertex columns |
 | `step2_vertex_labels.py` | Vertex labels σ |
 | `step3_edge_labels.py` | Edge labels μ |
 | `step4_fuzzy_graph.py` | Fuzzy graph of each group, with drawing |
 | `step5_degrees.py` | Degrees |
-| `step6_indices.py` | 26 indices and the comparison with the death rates |
-| `step7_report.py` | One workbook and a written conclusion |
-| `fuzzy_core.py` | All formulas, used by every step |
+| `step6_indices.py` | 26 indices and their order against the death rates |
+| `step7_survival.py` | Mortality, survival, Cox regression, C-index, other methods |
+| `step8_bootstrap.py` | 500 bootstrap resamples |
+| `step9_regression.py` | Linear regression and paired comparisons |
+| `step10_figures.py` | Figures |
+| `step11_report.py` | The workbook and the written conclusion |
+| `check_consistency.py` | Checks that steps 2 to 6 and steps 7 to 9 use the same numbers |
+| `fuzzy_core.py`, `fuzzy_tcga.py` | Shared formulas |
+
+Steps 7 to 10 are written for the TCGA breast cancer file in `data/`. With any other sheet the program leaves them out and gives the results of steps 1 to 6.
 
 ## Data source
 

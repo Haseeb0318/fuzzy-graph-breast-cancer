@@ -3,7 +3,7 @@
 ## Quick start (one Excel sheet in, everything out)
 
 ```
-pip install pandas numpy scipy openpyxl matplotlib
+pip install numpy pandas scipy statsmodels matplotlib openpyxl
 python run_pipeline.py                # a window opens: choose the Excel sheet
 python run_pipeline.py data.xlsx      # or give the file (.xlsx, .csv, .tsv or .txt); results go to data_results/ next to it
 ```
@@ -15,11 +15,11 @@ Open `FINAL_RESULTS.xlsx`. Its first sheet, **Conclusion**, says in words:
 * σ, the strongest μ edge and the hub vertex of each fuzzy graph
 * which indices give the same sequence as the death rate
 
-The other sheets hold every step's numbers and both figures. The same conclusion is saved as `CONCLUSION.txt`. You do not need to name any columns: the subtype column and the death-status column are found by name. You can still give them with `--group` and `--event`.
+The other sheets hold every step's numbers and the figures. The same conclusion is saved as `CONCLUSION.txt`. You do not need to name any columns: the subtype column and the death-status column are found by name. You can still give them with `--group` and `--event`.
 
-## Design: six linked steps, one run command
+## Design: linked steps, one run command
 
-The pipeline is split into seven small scripts. Each script reads the Excel files that the earlier steps wrote, and then writes an Excel file of its own. A seventh file, `run_pipeline.py`, runs all seven in order with one command. Every formula is written once in `fuzzy_core.py`, and every step uses that copy.
+The program is split into eleven small scripts. Each script reads the Excel files that the earlier steps wrote, and then writes an Excel file of its own. `run_pipeline.py` runs them all in order with one command. Steps 1 to 6 share the formulas in `fuzzy_core.py`, steps 7 to 10 those in `fuzzy_tcga.py`, and `check_consistency.py` confirms on every run that both give the same numbers.
 
 Most reproducible-research guides and workflow tools recommend this layout:
 
@@ -44,7 +44,13 @@ A single long script would hide the intermediate results. Separate programs with
 | 4 | `step4_fuzzy_graph.py` | Builds and draws the labelled fuzzy graph of each group, with CONN and the edge type (α-strong, β-strong or δ). | `step4_fuzzy_graphs.xlsx`, `.png` |
 | 5 | `step5_degrees.py` | Degrees. d(v) = Σ μ(u,v), checked against Σ d = 2S. | `step5_degrees.xlsx` |
 | 6 | `step6_indices.py` | Computes the 26 fuzzy indices Σ σ(u)σ(v)μ(uv)F(d(u),d(v)), plus Order and Size. If an event column is given, it also runs the sequence check (below). | `step6_indices.xlsx`, `step6_sequence_check.png` |
-| 7 | `step7_report.py` | Collects every step into one workbook and writes the conclusion. | `FINAL_RESULTS.xlsx`, `CONCLUSION.txt` |
+| 7 | `step7_survival.py` | Death rates, Kaplan-Meier, log-rank test, rank agreement, Cox regression, held-out C-index, comparison with other methods. | `statistics/` |
+| 8 | `step8_bootstrap.py` | 500 bootstrap resamples: stability of the indices and of the edges. | `statistics/` |
+| 9 | `step9_regression.py` | Linear regression of the mortality on the indices, paired comparisons of the methods. | `statistics/` |
+| 10 | `step10_figures.py` | Figures of steps 7 to 9, labels and degrees. | `figures/` (PNG and EPS) |
+| 11 | `step11_report.py` | Collects every step into one workbook and writes the conclusion. | `FINAL_RESULTS.xlsx`, `CONCLUSION.txt` |
+
+Steps 7 to 10 run when step 1 finds the TCGA breast cancer columns of cBioPortal and chooses the seven usual variables. For any other sheet they are left out.
 
 **Sequence check.** The groups are ranked by event rate and by each index. The sheet reports Spearman r_s with an exact permutation p. An index marked "Same sequence" (shown in bold green) orders the groups exactly as the event rate does.
 
@@ -70,7 +76,7 @@ The sheet "All columns" gives the decision and the reason for every column. To o
 ## How to run
 
 ```
-pip install pandas numpy scipy openpyxl matplotlib
+pip install numpy pandas scipy statsmodels matplotlib openpyxl
 python run_pipeline.py INPUT.xlsx OUTFOLDER --group Subtype --event "Disease-specific Survival status"
 python step6_indices.py OUTFOLDER          # re-run one step alone
 ```
