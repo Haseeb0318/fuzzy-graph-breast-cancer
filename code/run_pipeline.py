@@ -19,10 +19,38 @@ What it does (each step is its own script and writes its own Excel file, so each
 Steps 7 to 10 are written for the TCGA breast cancer file of cBioPortal. For any other sheet they are left out and the
 workbook holds steps 1 to 6.
 If --group / --event are not given, a subtype column and a death-status column are found by name.
+Python packages that are missing are installed at the start (internet needed the first time).
 All options: python step1_select_columns.py -h
 """
-import os, subprocess, sys, time
+import importlib.util, os, subprocess, sys, sysconfig, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+PACKAGES = ["numpy", "pandas", "scipy", "statsmodels", "matplotlib", "openpyxl"]
+
+
+def ensure_packages():
+    """Install the missing packages for the Python that runs this file, then start the program again."""
+    missing = [p for p in PACKAGES if importlib.util.find_spec(p) is None]
+    if not missing: return
+    py, quiet = sys.executable, {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    works = lambda: subprocess.call([py, "-c", "import " + ", ".join(PACKAGES)], **quiet) == 0
+    if sys.prefix == sys.base_prefix and os.path.exists(os.path.join(sysconfig.get_path("stdlib"), "EXTERNALLY-MANAGED")):
+        # this system does not allow packages in its own Python: use a private copy in the program folder
+        env = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".venv")
+        py = os.path.join(env, *(("Scripts", "python.exe") if os.name == "nt" else ("bin", "python")))
+        if subprocess.call([py, "--version"], **quiet) if os.path.exists(py) else True: subprocess.call([sys.executable, "-m", "venv", env])
+    if not os.path.exists(py): sys.exit(f"Python packages are missing: {', '.join(missing)}. Please install them and run the program again.")
+    if not works():
+        print(f"First start: installing the Python packages {', '.join(missing)}. This can take a few minutes ...", flush=True)
+        if subprocess.call([py, "-m", "pip", "--version"], **quiet): subprocess.call([py, "-m", "ensurepip", "--upgrade"], **quiet)
+        subprocess.call([py, "-m", "pip", "install", "--disable-pip-version-check", *PACKAGES])
+        if not works():
+            sys.exit("\nThe packages could not be installed. Check the internet connection and run the program again, or install them with:\n"
+                     f'  "{py}" -m pip install {" ".join(PACKAGES)}')
+        print("Packages installed.\n", flush=True)
+    sys.exit(subprocess.call([py, os.path.abspath(__file__), *sys.argv[1:]]))
+
+
+if __name__ == "__main__": ensure_packages()        # before the imports below, which need the packages
 import step1_select_columns, step2_vertex_labels, step3_edge_labels, step4_fuzzy_graph, step5_degrees, step6_indices, step11_report
 
 HERE = os.path.dirname(os.path.abspath(__file__))

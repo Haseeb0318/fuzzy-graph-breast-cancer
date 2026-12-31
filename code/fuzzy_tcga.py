@@ -1,5 +1,6 @@
 """Shared functions of steps 7 to 10: TCGA breast cancer data, fuzzy graphs, indices, survival statistics.
 Survival data are loaded here but never enter the memberships, the graphs or the indices."""
+if __name__ == "__main__": raise SystemExit("This file is a part of the program. Please run run_pipeline.py: it asks for the Excel sheet and does everything.")
 import os, re, itertools
 import numpy as np, pandas as pd
 from step1_select_columns import read_table

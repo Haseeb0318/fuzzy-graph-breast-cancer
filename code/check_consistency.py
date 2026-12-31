@@ -1,4 +1,6 @@
 """Check: every number of steps 2 to 6 must equal the number used by the statistics of steps 7 to 9; stops if any differs."""
+import sys
+if len(sys.argv) < 2: sys.exit("This file is a part of the program. Please run run_pipeline.py: it asks for the Excel sheet and does everything.")
 import sys, json
 from fuzzy_tcga import *
 P = sys.argv[1] + "/"; R = P + "statistics"; G = ["All"] + SUBS

@@ -1,4 +1,6 @@
 """STEP 10. Figures of all results, as PNG and EPS, in OUTFOLDER/figures."""
+import sys
+if len(sys.argv) < 2: sys.exit("This file is a part of the program. Please run run_pipeline.py: it asks for the Excel sheet and does everything.")
 import sys, json
 from fuzzy_tcga import *
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt

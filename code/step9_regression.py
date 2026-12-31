@@ -1,5 +1,7 @@
 """STEP 9. Linear regression of cancer mortality on the indices, and paired bootstrap comparisons of the methods.
 Uses the tables of steps 7 and 8 in OUTFOLDER/statistics."""
+import sys
+if len(sys.argv) < 2: sys.exit("This file is a part of the program. Please run run_pipeline.py: it asks for the Excel sheet and does everything.")
 import sys, json, itertools, warnings; warnings.filterwarnings("ignore")
 from fuzzy_tcga import *
 from scipy.stats import linregress, f as fdist

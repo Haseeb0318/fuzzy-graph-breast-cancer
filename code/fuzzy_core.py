@@ -11,6 +11,7 @@
 
 Every step script imports this file, so a formula is written once and used everywhere.
 """
+if __name__ == "__main__": raise SystemExit("This file is a part of the program. Please run run_pipeline.py: it asks for the Excel sheet and does everything.")
 import itertools, re
 import numpy as np, pandas as pd
 

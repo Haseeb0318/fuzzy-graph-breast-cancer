@@ -17,19 +17,20 @@ Python 3 is needed.
 **On Windows**
 
 1. Download everything (on GitHub: Code, Download ZIP) and unzip the whole folder.
-2. Double-click `RUN_WINDOWS.bat`. The first time it installs the Python packages it needs.
+2. Double-click `RUN_WINDOWS.bat`. You can also open `code/run_pipeline.py` in an editor such as VS Code and press Run.
 3. A window opens. Choose your cBioPortal file (`.xlsx`, `.csv` or `.tsv`), for example the one from `data/`.
 
 **In a terminal, on any system**
 
 ```
-pip install numpy pandas scipy statsmodels matplotlib openpyxl
 python code/run_pipeline.py
 ```
 
 The same window opens. The file can also be given directly: `python code/run_pipeline.py my_file.xlsx my_results`.
 
-The program then does everything by itself in about one to three minutes.
+The first time, the program installs the Python packages that are missing (numpy, pandas, scipy, statsmodels, matplotlib, openpyxl), so the internet is needed. Then it does everything by itself in about one to three minutes.
+
+`run_pipeline.py` is the only file to run. The other files in `code/` are its parts.
 
 ## What you get
 

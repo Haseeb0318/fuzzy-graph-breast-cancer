@@ -1,4 +1,6 @@
 """STEP 8. Bootstrap stability of the indices and of the edges (500 resamples within subtype, one seed per resample so the result does not depend on the number of processes)."""
+import sys
+if len(sys.argv) < 2: sys.exit("This file is a part of the program. Please run run_pipeline.py: it asks for the Excel sheet and does everything.")
 import sys, json, warnings; warnings.filterwarnings("ignore")
 import os; os.environ.setdefault("OMP_NUM_THREADS", "1")
 from fuzzy_tcga import *

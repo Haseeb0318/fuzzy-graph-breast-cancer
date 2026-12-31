@@ -1,6 +1,8 @@
 """STEP 7. Mortality and survival: death rates of the subtypes, rank agreement of the indices with them, vertices left out,
 comparison with other methods, death profile, Cox regression, held-out C-index and log-rank tests.
 Called by run_pipeline.py; writes tables to OUTFOLDER/statistics."""
+import sys
+if len(sys.argv) < 2: sys.exit("This file is a part of the program. Please run run_pipeline.py: it asks for the Excel sheet and does everything.")
 import sys, json, warnings; warnings.filterwarnings("ignore")
 from fuzzy_tcga import *
 from scipy.stats import mannwhitneyu

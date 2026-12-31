@@ -3,10 +3,11 @@
 ## Quick start (one Excel sheet in, everything out)
 
 ```
-pip install numpy pandas scipy statsmodels matplotlib openpyxl
 python run_pipeline.py                # a window opens: choose the Excel sheet
 python run_pipeline.py data.xlsx      # or give the file (.xlsx, .csv, .tsv or .txt); results go to data_results/ next to it
 ```
+
+Missing Python packages are installed at the first start (internet needed).
 
 Open `FINAL_RESULTS.xlsx`. Its first sheet, **Conclusion**, says in words:
 
@@ -76,7 +77,6 @@ The sheet "All columns" gives the decision and the reason for every column. To o
 ## How to run
 
 ```
-pip install numpy pandas scipy statsmodels matplotlib openpyxl
 python run_pipeline.py INPUT.xlsx OUTFOLDER --group Subtype --event "Disease-specific Survival status"
 python step6_indices.py OUTFOLDER          # re-run one step alone
 ```
