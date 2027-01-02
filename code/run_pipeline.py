@@ -22,30 +22,39 @@ If --group / --event are not given, a subtype column and a death-status column a
 Python packages that are missing are installed at the start (internet needed the first time).
 All options: python step1_select_columns.py -h
 """
-import importlib.util, os, subprocess, sys, sysconfig, time
+import importlib.util, os, re, subprocess, sys, sysconfig, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-PACKAGES = ["numpy", "pandas", "scipy", "statsmodels", "matplotlib", "openpyxl"]
+PACKAGES = {"numpy": (1, 24), "pandas": (2, 0), "scipy": (1, 10), "statsmodels": (0, 14), "matplotlib": (3, 7), "openpyxl": (3, 1)}     # oldest versions tested
 
 
 def ensure_packages():
-    """Install the missing packages for the Python that runs this file, then start the program again."""
+    """Install the packages that are missing for the Python that runs this file, then start the program again."""
+    if sys.version_info < (3, 8):
+        sys.exit("This program needs Python 3.8 or newer; this is Python %d.%d. Please install a newer Python from python.org." % sys.version_info[:2])
+    from importlib.metadata import version
+    def old(p):
+        try: return tuple(int(x) for x in re.findall(r"\d+", version(p))[:2]) < PACKAGES[p]
+        except Exception: return False
     missing = [p for p in PACKAGES if importlib.util.find_spec(p) is None]
-    if not missing: return
-    py, quiet = sys.executable, {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    outdated = [p for p in PACKAGES if p not in missing and old(p)]
+    if not missing and not outdated: return
+    py, quiet, names = sys.executable, {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}, ", ".join(missing + outdated)
     works = lambda: subprocess.call([py, "-c", "import " + ", ".join(PACKAGES)], **quiet) == 0
-    if sys.prefix == sys.base_prefix and os.path.exists(os.path.join(sysconfig.get_path("stdlib"), "EXTERNALLY-MANAGED")):
-        # this system does not allow packages in its own Python: use a private copy in the program folder
+    managed = sys.prefix == sys.base_prefix and os.path.exists(os.path.join(sysconfig.get_path("stdlib"), "EXTERNALLY-MANAGED"))
+    if managed or outdated:
+        # the system does not allow packages in its own Python, or has old ones that other programs may need: use a private copy in the program folder
         env = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".venv")
         py = os.path.join(env, *(("Scripts", "python.exe") if os.name == "nt" else ("bin", "python")))
-        if subprocess.call([py, "--version"], **quiet) if os.path.exists(py) else True: subprocess.call([sys.executable, "-m", "venv", env])
-    if not os.path.exists(py): sys.exit(f"Python packages are missing: {', '.join(missing)}. Please install them and run the program again.")
+        if not os.path.exists(py) or subprocess.call([py, "--version"], **quiet): subprocess.call([sys.executable, "-m", "venv", "--clear", env])
+        if not os.path.exists(py): sys.exit(f"These Python packages are missing or too old: {names}. Please install them and run the program again.")
     if not works():
-        print(f"First start: installing the Python packages {', '.join(missing)}. This can take a few minutes ...", flush=True)
+        print(f"First start: installing the Python packages {names}. This can take a few minutes ...", flush=True)
         if subprocess.call([py, "-m", "pip", "--version"], **quiet): subprocess.call([py, "-m", "ensurepip", "--upgrade"], **quiet)
-        subprocess.call([py, "-m", "pip", "install", "--disable-pip-version-check", *PACKAGES])
+        subprocess.call([py, "-m", "pip", "install", "--disable-pip-version-check", "--prefer-binary", *PACKAGES])
         if not works():
             sys.exit("\nThe packages could not be installed. Check the internet connection and run the program again, or install them with:\n"
-                     f'  "{py}" -m pip install {" ".join(PACKAGES)}')
+                     f'  "{py}" -m pip install {" ".join(PACKAGES)}\n'
+                     f"If the internet works, this Python ({sys.version.split()[0]}) may not fit the packages: then use another Python, for example the 64-bit Python 3.13.")
         print("Packages installed.\n", flush=True)
     sys.exit(subprocess.call([py, os.path.abspath(__file__), *sys.argv[1:]]))
 
@@ -70,7 +79,8 @@ def choose_file():
         if f: return f
     except Exception:
         pass
-    return input("Path of the Excel file: ").strip().strip('"')
+    try: return input("Path of the Excel file: ").strip().strip('"')
+    except EOFError: return ""
 
 
 def is_tcga(out):
@@ -100,7 +110,7 @@ if __name__ == "__main__":
     a = step1_select_columns.parser().parse_args()
     if not a.input:
         a.input = choose_file()
-        if not a.input: sys.exit("No file chosen.")
+        if not a.input: sys.exit("No file chosen. The file can also be given in the command: python run_pipeline.py data.xlsx")
     step1_select_columns.main(a)
     for step in (step2_vertex_labels, step3_edge_labels, step4_fuzzy_graph, step5_degrees, step6_indices):
         step.main(a.out)

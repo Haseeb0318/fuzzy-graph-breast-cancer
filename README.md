@@ -12,7 +12,7 @@ A Python program that builds fuzzy graphs from a sheet of clinical data and comp
 
 ## How to run
 
-Python 3 is needed.
+Python 3.8 or newer is needed, on Windows, macOS or Linux.
 
 **On Windows**
 

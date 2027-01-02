@@ -78,7 +78,7 @@ def main(folder):
     for r in VT.itertuples():
         L.append(f"     {r.Vertex:<22} <- {r._2}  ({r.Encoding}, {r._4}% missing)")
     cnt = A.Decision.value_counts()
-    L.append("   Other columns: " + ", ".join(f"{k} {v}" for k, v in cnt.items() if k != "VERTEX") + "  (reasons in sheet 'Step1 All columns')")
+    L.append("   Other columns: " + ", ".join(f"{k} {v}" for k, v in sorted(cnt.items(), key=lambda t: (-t[1], t[0])) if k != "VERTEX") + "  (reasons in sheet 'Step1 All columns')")
     L.append("")
     L.append(f"2. GROUPS. One fuzzy graph for all patients and one for each group of '{S['group column'] or '-'}': "
              + ", ".join(f"{g} (n={int(SIG.loc[g, 'n'])})" for g in SIG.index))

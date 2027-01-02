@@ -1,10 +1,9 @@
-"""STEP 8. Bootstrap stability of the indices and of the edges (500 resamples within subtype, one seed per resample so the result does not depend on the number of processes)."""
+"""STEP 8. Bootstrap stability of the indices and of the edges (500 resamples within subtype, one seed per resample)."""
 import sys
-if __name__ == "__main__" and len(sys.argv) < 2: sys.exit("This file is a part of the program. Please run run_pipeline.py: it asks for the Excel sheet and does everything.")
+if len(sys.argv) < 2: sys.exit("This file is a part of the program. Please run run_pipeline.py: it asks for the Excel sheet and does everything.")
 import sys, json, warnings; warnings.filterwarnings("ignore")
 import os; os.environ.setdefault("OMP_NUM_THREADS", "1")
 from fuzzy_tcga import *
-from multiprocessing import Pool
 R = load(); F, _ = complete(R); lab = F.Subtype.values; X0 = F[V].values; T, E = F.DSS_t.values.astype(float), F.DSS_e.values.astype(float)
 STR = [np.where(lab == g)[0] for g in SUBS + ["NA"]]; iu, ju = np.triu_indices(7, 1)
 def one(b):
@@ -18,9 +17,7 @@ def one(b):
     A = pd.DataFrame(vals); return {k: rs(A.loc[k], d) for k in A.index}, A, sg, mus, cr
 if __name__ == "__main__":
     OUT = sys.argv[1]
-    try:
-        with Pool(4) as p: Q = p.map(one, range(500), chunksize=10)
-    except (OSError, EOFError): Q = [one(b) for b in range(500)]        # no parallel processes on this system: same numbers, only slower
+    Q = [one(b) for b in range(500)]        # one after the other, so that it runs the same way on every system
     RS = pd.DataFrame([q[0] for q in Q]); vals = np.array([q[1].values for q in Q]); keys = list(Q[0][1].index)
     CV = pd.Series(np.median(100 * vals.std(0, ddof=1) / np.abs(vals.mean(0)), axis=1), keys)
     o = pd.DataFrame({"mean": RS.mean(), "lo": RS.quantile(.025), "hi": RS.quantile(.975), "share_pos": (RS > 0).mean(), "p_le0": (RS <= 0).mean(), "share1": (RS > 1 - 1e-9).mean(), "undefined": RS.isna().mean(), "CV": CV}).loc[keys]

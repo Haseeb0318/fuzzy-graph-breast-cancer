@@ -6,6 +6,7 @@ from fuzzy_tcga import *
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 RES, FIG = sys.argv[1:3]
+FLAT = {"orientation": "horizontal"} if tuple(int(x) for x in matplotlib.__version__.split(".")[:2]) >= (3, 10) else {"vert": False}      # the name changed in matplotlib 3.10
 plt.rcParams.update({"font.family": "serif", "font.serif": ["Liberation Serif", "Times New Roman", "DejaVu Serif"], "mathtext.fontset": "stix", "ps.fonttype": 42, "font.size": 9,
     "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#555555", "axes.linewidth": .7, "xtick.color": "#333333", "ytick.color": "#333333"})
 BL, OR, INK, GR_, LG = "#1f5fa8", "#d9622b", "#1a1a1a", "#6b6b6b", "#dddddd"
@@ -40,7 +41,7 @@ for a, e, t in [(ax[0], "OS", "Death from any cause"), (ax[1], "DSS", "Cancer de
     a.set_xlim(0, 10); a.set_ylim(.4, 1.01); a.set_title(t, fontsize=10); a.set_xlabel("Years since diagnosis"); a.legend(frameon=False, fontsize=8, loc="lower left"); a.grid(axis="y", color=LG, lw=.5)
 ax[0].set_ylabel("Survival probability"); f.subplots_adjust(wspace=.08); save(f, "heldout_survival")
 RS = pd.read_csv(f"{RES}/bootstrap_rs.csv"); M = ["Mean z-profile", "crisp Randić", "weighted Randić", "Randić", "Harmonic", "Cox mean risk"][::-1]; L = dict(zip(M, ["Cox regression", "Fuzzy harmonic", "Fuzzy Randić", r"$|\rho|$-weighted Randić", "Crisp Randić", "Mean z-profile"]))
-f, a = plt.subplots(figsize=(5.4, 2.6)); b = a.boxplot([RS[m].dropna().round(9) for m in M], orientation="horizontal", widths=.55, showfliers=False, patch_artist=True, medianprops=dict(color=INK, lw=1.3))
+f, a = plt.subplots(figsize=(5.4, 2.6)); b = a.boxplot([RS[m].dropna().round(9) for m in M], **FLAT, widths=.55, showfliers=False, patch_artist=True, medianprops=dict(color=INK, lw=1.3))
 for bx, m in zip(b["boxes"], M): bx.set(facecolor="#f5c3a9" if m in FOUR else "#c9d9ec", edgecolor="#555555", linewidth=.8)
 for i, m in enumerate(M): a.text(1.2, i + 1, f"{100 * B.share_pos[m]:.0f}%", va="center", ha="center", fontsize=8.5)
 a.text(1.2, 6.6, r"$r_s>0$", ha="center", va="bottom", fontsize=8.5); a.set_yticklabels([L[m] for m in M]); a.axvline(0, color=GR_, lw=.8); a.set_xlim(-1.05, 1.08); a.set_xlabel(r"$r_s$ over 500 bootstrap resamples"); save(f, "bootstrap")
