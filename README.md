@@ -20,6 +20,19 @@ Python 3 is needed.
 2. Double-click `RUN_WINDOWS.bat`. You can also open `code/run_pipeline.py` in an editor such as VS Code and press Run.
 3. A window opens. Choose your cBioPortal file (`.xlsx`, `.csv` or `.tsv`), for example the one from `data/`.
 
+**In the browser, without downloading anything (GitHub Codespaces)**
+
+1. Sign in to GitHub. On the page of this repository press Code, then the tab Codespaces, then "Create codespace on main".
+2. Wait for the terminal at the bottom, paste this line and press Enter:
+
+```
+python code/run_pipeline.py data/brca_tcga_pan_can_atlas_2018_clinical_data.tsv results
+```
+
+3. When "Done" appears, the results are in the folder `results` on the left. Right-click `FINAL_RESULTS.xlsx` and choose Download to open it in Excel.
+
+No window opens there to choose a file, so the file is given in the line. For your own file, drag it into the file list on the left and write its name in place of `data/...tsv`.
+
 **In a terminal, on any system**
 
 ```
